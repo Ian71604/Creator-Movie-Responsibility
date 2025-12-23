@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Director Personality Quiz</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #60a5fa;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: #94a3b8;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .progress-container {
+            width: 100%;
+            background-color: #334155;
+            border-radius: 10px;
+            margin: 25px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+        
+        .quiz-section {
+            display: block;
+        }
+        
+        .results-section {
+            display: none;
+        }
+        
+        .quiz-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .question-card {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            border-left: 5px solid #3b82f6;
+            display: none;
+        }
+        
+        .question-card.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .question-number {
+            display: inline-block;
+            background: #3b82f6;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: #f8fafc;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        
+        .option {
+            background: rgba(51, 65, 85, 0.7);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .option:hover {
+            background: rgba(59, 130, 246, 0.2);
+        }
+        
+        .option.selected {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: #60a5fa;
+        }
+        
+        .option-letter {
+            display: inline-block;
+            background: #60a5fa;
+            color: #1e293b;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            margin-right: 15px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .option-text {
+            font-size: 1.05rem;
+            line-height: 1.4;
+            color: #e2e8f0;
+        }
+        
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-prev {
+            background: #334155;
+            color: #94a3b8;
+        }
+        
+        .btn-prev:hover {
+            background: #475569;
+            color: white;
+        }
+        
+        .btn-next {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-next:hover {
+            background: #2563eb;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+            color: white;
+            display: none;
+        }
+        
+        .btn-submit:hover {
+            background: linear-gradient(90deg, #7c3aed, #6d28d9);
+        }
+        
+        .results-container {
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .result-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .result-title {
+            font-size: 2.2rem;
+            color: #60a5fa;
+            margin-bottom: 10px;
+        }
+        
+        .personality-result {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 25px;
+            background: rgba(51, 65, 85, 0.5);
+            border-radius: 12px;
+            border: 2px solid #3b82f6;
+        }
+        
+        .personality-name {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #f0f9ff;
+        }
+        
+        .personality-type {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #8b5cf6;
+        }
+        
+        .results-stats {
+            margin-bottom: 40px;
+        }
+        
+        .stats-title {
+            font-size: 1.5rem;
+            color: #60a5fa;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat-box {
+            background: rgba(51, 65, 85, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-letter {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #94a3b8;
+        }
+        
+        .stat-percentage {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #f0f9ff;
+            margin-bottom: 5px;
+        }
+        
+        .stat-count {
+            font-size: 1rem;
+            color: #cbd5e1;
+        }
+        
+        .stat-box.highest {
+            background: rgba(139, 92, 246, 0.3);
+            border: 2px solid #8b5cf6;
+            transform: scale(1.05);
+        }
+        
+        .highest-label {
+            display: inline-block;
+            background: #8b5cf6;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+        
+        .restart-btn {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            color: white;
+            margin: 30px auto 0;
+            display: block;
+        }
+        
+        .restart-btn:hover {
+            background: linear-gradient(90deg, #2563eb, #3b82f6);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+            
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .personality-type {
+                font-size: 1.5rem;
+            }
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #60a5fa;
+            font-size: 1.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Quiz Section -->
+        <div class="quiz-section" id="quizSection">
+            <header>
+                <h1><i class="fas fa-film"></i> Which Movie Director Personality Are You?</h1>
+                <p class="subtitle">Answer 15 questions to discover your cinematic personality type</p>
+            </header>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+                <div class="progress-text" id="progressText">Question 1 of 15</div>
+            </div>
+            
+            <div class="quiz-container" id="quizContainer">
+                <!-- Questions will be inserted here by JavaScript -->
+            </div>
+            
+            <div class="navigation-buttons">
+                <button type="button" class="btn btn-prev" id="prevBtn">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button type="button" class="btn btn-next" id="nextBtn">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+                <button type="button" class="btn btn-submit" id="submitBtn">
+                    <i class="fas fa-paper-plane"></i> See Results
+                </button>
+            </div>
+        </div>
+        
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <div class="section-title">
+                <h2><i class="fas fa-chart-bar"></i> Your Results</h2>
+            </div>
+            
+            <div class="results-container" id="resultsContainer">
+                <!-- Results will be inserted here by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Questions data
+        const questions = [
+            {
+                number: "01",
+                text: "What catches your eye when walking alone in the evening?",
+                options: [
+                    { letter: "A", text: "A lonely figure under a streetlight" },
+                    { letter: "B", text: "The city's structure and order" },
+                    { letter: "C", text: "A family eating dinner through a window" },
+                    { letter: "D", text: "How light falls on buildings" },
+                    { letter: "E", text: "Something strange or absurd" },
+                    { letter: "F", text: "The unknown beyond the city's edge" }
+                ]
+            },
+            {
+                number: "02",
+                text: "What kind of silence do you enjoy most?",
+                options: [
+                    { letter: "A", text: "Where emotions slowly flow" },
+                    { letter: "B", text: "While solving complex ideas" },
+                    { letter: "C", text: "Hidden within daily sounds" },
+                    { letter: "D", text: "Created by clean visuals" },
+                    { letter: "E", text: "Peaceful on surface, strange inside" },
+                    { letter: "F", text: "Facing something vast and unknown" }
+                ]
+            },
+            {
+                number: "03",
+                text: "What kind of story draws you in the most?",
+                options: [
+                    { letter: "A", text: "Love that can't happen" },
+                    { letter: "B", text: "Complex systems or rules" },
+                    { letter: "C", text: "Human relationships" },
+                    { letter: "D", text: "Visually stylized stories" },
+                    { letter: "E", text: "Absurd or ironic twists" },
+                    { letter: "F", text: "Stories about why we exist" }
+                ]
+            },
+            {
+                number: "04",
+                text: "Which visual aesthetic pulls you in?",
+                options: [
+                    { letter: "A", text: "Dim lighting and emotion" },
+                    { letter: "B", text: "Cold-toned, futuristic spaces" },
+                    { letter: "C", text: "Natural, everyday environments" },
+                    { letter: "D", text: "Precise and symmetrical frames" },
+                    { letter: "E", text: "“Normal” scenes that feel off" },
+                    { letter: "F", text: "Vast and empty landscapes" }
+                ]
+            },
+            {
+                number: "05",
+                text: "If you could only remember one thing...",
+                options: [
+                    { letter: "A", text: "Blurry but emotional flashes" },
+                    { letter: "B", text: "Clear and logical sequences" },
+                    { letter: "C", text: "Everyday warm moments" },
+                    { letter: "D", text: "Visually striking stills" },
+                    { letter: "E", text: "Weird or awkward moments" },
+                    { letter: "F", text: "Turning points full of destiny" }
+                ]
+            },
+            {
+                number: "06",
+                text: "When you create something, what matters most?",
+                options: [
+                    { letter: "A", text: "Expressing feelings" },
+                    { letter: "B", text: "Designing ideas or systems" },
+                    { letter: "C", text: "Recording daily life" },
+                    { letter: "D", text: "Making it look beautiful" },
+                    { letter: "E", text: "Breaking rules" },
+                    { letter: "F", text: "Creating mythology or symbols" }
+                ]
+            },
+            {
+                number: "07",
+                text: "How do you understand 'time'?",
+                options: [
+                    { letter: "A", text: "Emotion" },
+                    { letter: "B", text: "Structure that can be analyzed" },
+                    { letter: "C", text: "Daily rhythm" },
+                    { letter: "D", text: "A visual rhythm" },
+                    { letter: "E", text: "Chaotic or disrupted order" },
+                    { letter: "F", text: "Part of destiny" }
+                ]
+            },
+            {
+                number: "08",
+                text: "What kind of video do you always stop to watch?",
+                options: [
+                    { letter: "A", text: "Emotional or cinematic ones" },
+                    { letter: "B", text: "Explainers with logic or tech" },
+                    { letter: "C", text: "Real-life vlogs" },
+                    { letter: "D", text: "Beautifully composed shots" },
+                    { letter: "E", text: "Satirical or strange edits" },
+                    { letter: "F", text: "Ones about the universe or philosophy" }
+                ]
+            },
+            {
+                number: "09",
+                text: "What color fits your current mood best?",
+                options: [
+                    { letter: "A", text: "Warm but moody" },
+                    { letter: "B", text: "Cool and logical" },
+                    { letter: "C", text: "Soft and gentle" },
+                    { letter: "D", text: "Bright and vivid" },
+                    { letter: "E", text: "Clashing or uncomfortable" },
+                    { letter: "F", text: "Singular and intense" }
+                ]
+            },
+            {
+                number: "10",
+                text: "What kind of ending do you prefer?",
+                options: [
+                    { letter: "A", text: "Open and emotional" },
+                    { letter: "B", text: "Closed and structured" },
+                    { letter: "C", text: "Soft and natural" },
+                    { letter: "D", text: "Visually frozen" },
+                    { letter: "E", text: "Unexpected or twisted" },
+                    { letter: "F", text: "Questioning and abstract" }
+                ]
+            },
+            {
+                number: "11",
+                text: "Which sentence hits you hardest?",
+                options: [
+                    { letter: "A", text: "“I think I once loved you.”" },
+                    { letter: "B", text: "“Everything happens for a reason.”" },
+                    { letter: "C", text: "“That's just life.”" },
+                    { letter: "D", text: "“It looks so beautiful.”" },
+                    { letter: "E", text: "“Something feels off.”" },
+                    { letter: "F", text: "“Why do we exist?”" }
+                ]
+            },
+            {
+                number: "12",
+                text: "If you had one full day alone, you would...",
+                options: [
+                    { letter: "A", text: "Think of someone you miss" },
+                    { letter: "B", text: "Plan a complex idea" },
+                    { letter: "C", text: "Cook, clean, or chill" },
+                    { letter: "D", text: "Organize your room aesthetically" },
+                    { letter: "E", text: "Spiral into weird thoughts" },
+                    { letter: "F", text: "Question your whole life" }
+                ]
+            },
+            {
+                number: "13",
+                text: "What kind of space feels like home to you?",
+                options: [
+                    { letter: "A", text: "A city at night" },
+                    { letter: "B", text: "A futuristic lab" },
+                    { letter: "C", text: "A cozy living room" },
+                    { letter: "D", text: "An art gallery" },
+                    { letter: "E", text: "An eerie public space" },
+                    { letter: "F", text: "Outer space or desert" }
+                ]
+            },
+            {
+                number: "14",
+                text: "What must a great work contain?",
+                options: [
+                    { letter: "A", text: "Emotional weight" },
+                    { letter: "B", text: "Internal logic" },
+                    { letter: "C", text: "A sense of truth" },
+                    { letter: "D", text: "Visual unity" },
+                    { letter: "E", text: "Sharpness or critique" },
+                    { letter: "F", text: "Philosophical depth" }
+                ]
+            },
+            {
+                number: "15",
+                text: "What do you value most in a creator?",
+                options: [
+                    { letter: "A", text: "Emotional honesty" },
+                    { letter: "B", text: "System building" },
+                    { letter: "C", text: "Life insight" },
+                    { letter: "D", text: "Visual taste" },
+                    { letter: "E", text: "Critical thinking" },
+                    { letter: "F", text: "Existential thinking" }
+                ]
+            }
+        ];
+
+        // Personality mapping
+        const personalities = {
+            A: "The Dream Seeker",
+            B: "The Reality Hacker",
+            C: "The Memory Weaver",
+            D: "The Visual Poet",
+            E: "The Chaos Dancer",
+            F: "The Mythmaker"
+        };
+
+        // Global variables
+        let currentQuestion = 0;
+        let answers = new Array(15).fill(null);
+
+        // Initialize the quiz
+        function initQuiz() {
+            const quizContainer = document.getElementById('quizContainer');
+            quizContainer.innerHTML = '';
+            
+            questions.forEach((question, index) => {
+                const questionCard = document.createElement('div');
+                questionCard.className = `question-card ${index === 0 ? 'active' : ''}`;
+                questionCard.id = `question-${index}`;
+                
+                let optionsHTML = '';
+                question.options.forEach(option => {
+                    optionsHTML += `
+                        <div class="option" data-question="${index}" data-option="${option.letter}">
+                            <div class="option-letter">${option.letter}</div>
+                            <div class="option-text">${option.text}</div>
+                        </div>
+                    `;
+                });
+                
+                questionCard.innerHTML = `
+                    <div class="question-number">${question.number}</div>
+                    <div class="question-text">${question.text}</div>
+                    <div class="options-container">
+                        ${optionsHTML}
+                    </div>
+                `;
+                
+                quizContainer.appendChild(questionCard);
+            });
+            
+            updateProgress();
+            attachEventListeners();
+        }
+
+        // Update progress bar and text
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            document.getElementById('progressText').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+            
+            // Show/hide navigation buttons
+            document.getElementById('prevBtn').style.display = currentQuestion === 0 ? 'none' : 'flex';
+            document.getElementById('nextBtn').style.display = currentQuestion === questions.length - 1 ? 'none' : 'flex';
+            document.getElementById('submitBtn').style.display = currentQuestion === questions.length - 1 ? 'flex' : 'none';
+            
+            // Enable/disable next button based on answer
+            const nextBtn = document.getElementById('nextBtn');
+            if (answers[currentQuestion] === null) {
+                nextBtn.disabled = true;
+                nextBtn.style.opacity = '0.6';
+            } else {
+                nextBtn.disabled = false;
+                nextBtn.style.opacity = '1';
+            }
+        }
+
+        // Attach event listeners
+        function attachEventListeners() {
+            // Option selection
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const questionIndex = parseInt(this.getAttribute('data-question'));
+                    const selectedOption = this.getAttribute('data-option');
+                    
+                    // Update answers array
+                    answers[questionIndex] = selectedOption;
+                    
+                    // Remove selected class from all options in this question
+                    const questionCard = this.closest('.question-card');
+                    questionCard.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                    
+                    // Enable next button if this is the current question
+                    if (questionIndex === currentQuestion) {
+                        updateProgress();
+                    }
+                });
+            });
+            
+            // Previous button
+            document.getElementById('prevBtn').addEventListener('click', () => {
+                if (currentQuestion > 0) {
+                    document.getElementById(`question-${currentQuestion}`).classList.remove('active');
+                    currentQuestion--;
+                    document.getElementById(`question-${currentQuestion}`).classList.add('active');
+                    updateProgress();
+                    highlightSelectedOption(currentQuestion);
+                }
+            });
+            
+            // Next button
+            document.getElementById('nextBtn').addEventListener('click', () => {
+                if (answers[currentQuestion] !== null && currentQuestion < questions.length - 1) {
+                    document.getElementById(`question-${currentQuestion}`).classList.remove('active');
+                    currentQuestion++;
+                    document.getElementById(`question-${currentQuestion}`).classList.add('active');
+                    updateProgress();
+                    highlightSelectedOption(currentQuestion);
+                }
+            });
+            
+            // Submit button
+            document.getElementById('submitBtn').addEventListener('click', submitQuiz);
+        }
+
+        // Highlight selected option for a question
+        function highlightSelectedOption(questionIndex) {
+            const questionCard = document.getElementById(`question-${questionIndex}`);
+            const selectedOption = answers[questionIndex];
+            
+            // Remove selected class from all options
+            questionCard.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Add selected class to the previously selected option
+            if (selectedOption !== null) {
+                const optionElement = questionCard.querySelector(`.option[data-option="${selectedOption}"]`);
+                if (optionElement) {
+                    optionElement.classList.add('selected');
+                }
+            }
+        }
+
+        // Submit quiz and show results - GUARANTEED TO JUMP TO RESULTS
+        function submitQuiz() {
+            // Check if all questions are answered
+            if (answers.includes(null)) {
+                alert('Please answer all questions before submitting.');
+                return;
+            }
+            
+            // Calculate results
+            const results = calculateResults();
+            
+            // HIDE QUIZ SECTION, SHOW RESULTS SECTION
+            document.getElementById('quizSection').style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'block';
+            
+            // Display results
+            displayResults(results);
+            
+            // Scroll to top of results (just in case)
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Log to console to confirm jump happened
+            console.log('Quiz submitted! Jumping to results...');
+        }
+
+        // Calculate results
+        function calculateResults() {
+            // Initialize counts for each option
+            const counts = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+            
+            // Count each answer
+            answers.forEach(answer => {
+                if (answer !== null) {
+                    counts[answer]++;
+                }
+            });
+            
+            // Calculate percentages
+            const percentages = {};
+            for (const [letter, count] of Object.entries(counts)) {
+                percentages[letter] = Math.round((count / questions.length) * 100);
+            }
+            
+            // Find the highest percentage
+            let highestLetter = 'A';
+            let highestPercentage = percentages['A'];
+            
+            for (const [letter, percentage] of Object.entries(percentages)) {
+                if (percentage > highestPercentage) {
+                    highestPercentage = percentage;
+                    highestLetter = letter;
+                }
+            }
+            
+            // Get personality based on highest percentage
+            const personality = personalities[highestLetter];
+            
+            return {
+                counts,
+                percentages,
+                highestLetter,
+                highestPercentage,
+                personality
+            };
+        }
+
+        // Display results
+        function displayResults(results) {
+            const { counts, percentages, highestLetter, highestPercentage, personality } = results;
+            
+            // Create personality result section
+            const personalityResultHTML = `
+                <div class="personality-result">
+                    <div class="personality-name">Your Movie Director Personality Is:</div>
+                    <div class="personality-type">${personality}</div>
+                    <div>Based on your answers, you selected <strong>${highestLetter}</strong> most frequently (${highestPercentage}% of your answers).</div>
+                </div>
+            `;
+            
+            // Create statistics section
+            let statsHTML = `
+                <div class="results-stats">
+                    <h3 class="stats-title">Your Answer Statistics</h3>
+                    <div class="stats-container">
+            `;
+            
+            // Add stats for each option
+            for (const letter of ['A', 'B', 'C', 'D', 'E', 'F']) {
+                const count = counts[letter];
+                const percentage = percentages[letter];
+                const isHighest = letter === highestLetter;
+                
+                statsHTML += `
+                    <div class="stat-box ${isHighest ? 'highest' : ''}">
+                        <div class="stat-letter">${letter}</div>
+                        <div class="stat-percentage">${percentage}%</div>
+                        <div class="stat-count">${count} of ${questions.length} questions</div>
+                        ${isHighest ? '<div class="highest-label">Most Selected</div>' : ''}
+                    </div>
+                `;
+            }
+            
+            statsHTML += `
+                    </div>
+                </div>
+            `;
+            
+            // Add restart button
+            const restartHTML = `
+                <button class="btn restart-btn" id="restartBtn">
+                    <i class="fas fa-redo"></i> Take the Quiz Again
+                </button>
+            `;
+            
+            const resultsContainer = document.getElementById('resultsContainer');
+            resultsContainer.innerHTML = `
+                ${personalityResultHTML}
+                ${statsHTML}
+                ${restartHTML}
+            `;
+            
+            // Add event listener to restart button
+            document.getElementById('restartBtn').addEventListener('click', restartQuiz);
+        }
+
+        // Restart the quiz
+        function restartQuiz() {
+            // Reset answers
+            answers = new Array(15).fill(null);
+            currentQuestion = 0;
+            
+            // SHOW QUIZ SECTION, HIDE RESULTS SECTION
+            document.getElementById('quizSection').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+            
+            // Reset question display
+            document.querySelectorAll('.question-card').forEach((card, index) => {
+                card.classList.remove('active');
+                if (index === 0) card.classList.add('active');
+                
+                // Clear selected options
+                card.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+            });
+            
+            updateProgress();
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize the quiz when page loads
+        document.addEventListener('DOMContentLoaded', initQuiz);
+    </script>
+</body>
+</html>
